@@ -2,7 +2,7 @@
 // Copies the site and its screenshots into the output directory and writes
 // the dossier there with the kit's dossier builder, so the gate can rebuild
 // it byte for byte from the same files.
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -16,7 +16,11 @@ const shotsDir = join(repoRoot, 'screenshots');
 if (!existsSync(appDir)) throw new Error('main.ts: app/ is missing from the repository');
 if (!existsSync(shotsDir)) throw new Error('main.ts: screenshots/ is missing from the repository');
 
-rmSync(outDir, { recursive: true, force: true });
+if (existsSync(outDir)) {
+  for (const entry of readdirSync(outDir)) {
+    rmSync(join(outDir, entry), { recursive: true, force: true });
+  }
+}
 mkdirSync(outDir, { recursive: true });
 cpSync(appDir, join(outDir, 'app'), { recursive: true });
 cpSync(shotsDir, join(outDir, 'screenshots'), { recursive: true });
